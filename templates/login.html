@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alums — вход</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth">
+<main id="loginContainer">
+    <h2 id="loginHeader">Вход</h2>
+    <div id="inputContainer">
+        <input id="username" placeholder="Логин" autocomplete="username">
+        <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+    </div>
+    <div id="errorBox">
+        <a id="error"></a>
+    </div>
+    <div id="buttonContainer">
+        <button id="submitButton" onclick="login()">Войти</button>
+        <button class="secondary" onclick="register()">Регистрация</button>
+    </div>
+</main>
+<script src="{{ url_for('static', filename='api.js') }}"></script>
+<script>
+
+    document.getElementById("password").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            login();
+        }
+    });
+
+    const errorBox = document.getElementById("errorBox");
+    const errorText = document.getElementById("error");
+
+    const login = () => busy(document.getElementById("submitButton"), send);
+
+    async function send() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        const res = await fetch("/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "include",
+            body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+        console.log(data);
+        if (res.ok) {
+            errorBox.style.display = "none";
+            window.location.href = "/";
+            await new Promise(() => {}); // индикатор крутится до перехода
+        }
+        errorBox.style.display = "block";
+        errorText.textContent = data.message;
+    }
+
+    async function register() {
+        errorBox.style.display = "none";
+        location.href = "/register_page";
+    }
+</script>
+
+</body>
+</html>

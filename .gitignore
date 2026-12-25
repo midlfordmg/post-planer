@@ -1,0 +1,6 @@
+__pycache__/
+database.db
+secret.key
+static/uploads/
+.env
+.venv/
